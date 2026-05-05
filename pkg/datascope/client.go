@@ -16,7 +16,7 @@ import (
 )
 
 const (
-	BaseURL = "https://selectapi.datascope.refinitiv.com/RestApi/v1"
+	BaseURL = "https://selectapi.datascope.lseg.com/RestApi/v1"
 )
 
 type Client struct {
