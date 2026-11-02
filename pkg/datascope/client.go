@@ -212,15 +212,18 @@ func (c *Client) DoRequest(method, path string, body any) ([]byte, error) {
 			}
 		}
 
-		url, _ := url.JoinPath(BaseURL, []string{path}...)
-
-		b := bytes.Buffer{}
-		err := json.NewEncoder(&b).Encode(body)
+		reqURL, err := url.JoinPath(BaseURL, path)
 		if err != nil {
 			return nil, err
 		}
 
-		req, err := http.NewRequest(method, url, &b)
+		b := bytes.Buffer{}
+		err = json.NewEncoder(&b).Encode(body)
+		if err != nil {
+			return nil, err
+		}
+
+		req, err := http.NewRequest(method, reqURL, &b)
 		if err != nil {
 			return nil, err
 		}
