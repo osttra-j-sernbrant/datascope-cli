@@ -86,7 +86,6 @@ func printExtractionResponseCSV(resp *datascope.ExtractionResponse, fields []str
 	}
 
 	w := csv.NewWriter(os.Stdout)
-	defer w.Flush()
 
 	headers := fields
 	if len(headers) == 0 {
@@ -115,7 +114,8 @@ func printExtractionResponseCSV(resp *datascope.ExtractionResponse, fields []str
 		}
 	}
 
-	return nil
+	w.Flush()
+	return w.Error()
 }
 
 func printExtractionResponse(resp *datascope.ExtractionResponse, fields []string, cmd *cli.Command) error {
@@ -125,7 +125,9 @@ func printExtractionResponse(resp *datascope.ExtractionResponse, fields []string
 	enc := json.NewEncoder(os.Stdout)
 	enc.SetEscapeHTML(false)
 	enc.SetIndent("", "  ")
-	_ = enc.Encode(resp.Contents)
+	if err := enc.Encode(resp.Contents); err != nil {
+		return err
+	}
 
 	if cmd.Bool("verbose") {
 		fmt.Println("\nNOTES\n" + strings.Join(resp.Notes, "\n"))
