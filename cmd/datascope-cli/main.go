@@ -351,10 +351,13 @@ func newApp() *cli.Command {
 								Value: "DEFAULT",
 								Usage: "Fields to extract (DEFAULT, ALL, or [+]comma-separated list)",
 							},
+							&cli.StringFlag{
+								Name:  "date",
+								Usage: "Date (YYYY-MM-DD)",
+							},
 							&cli.IntFlag{
 								Name:  "days",
 								Usage: "Number of days of history",
-								Value: 20,
 							},
 							&cli.StringFlag{
 								Name:  "start-date",
@@ -377,10 +380,16 @@ func newApp() *cli.Command {
 							}
 
 							startDate := cmd.String("start-date")
+							endDate := cmd.String("end-date")
 							if cmd.IsSet("date") {
 								startDate = cmd.String("date")
+								endDate = startDate
 							}
-							resp, err := c.ExtractTermsAndConditions(identifiers, fields, cmd.Int("days"), startDate)
+							days := 0
+							if cmd.IsSet("days") {
+								days = cmd.Int("days")
+							}
+							resp, err := c.ExtractTermsAndConditions(identifiers, fields, days, startDate, endDate)
 							if err != nil {
 								return err
 							}

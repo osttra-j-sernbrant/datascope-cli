@@ -376,19 +376,17 @@ func (c *Client) ExtractCorporateActions(identifiers []string, fields []string) 
 	return c.DoExtract(req)
 }
 
-func (c *Client) ExtractTermsAndConditions(identifiers []string, fields []string, daysAgo int, startDate string) (*ExtractionResponse, error) {
+func (c *Client) ExtractTermsAndConditions(identifiers []string, fields []string, daysAgo int, startDate, endDate string) (*ExtractionResponse, error) {
 	ids := ParseIdentifiers(identifiers)
 	condition := Condition{}
-	if startDate != "" {
-		//condition.ReportDateRangeType = "Range"
+	if startDate != "" || endDate != "" {
 		condition.QueryStartDate = startDate
+		condition.QueryEndDate = endDate
 		if condition.QueryStartDate != "" && condition.QueryEndDate == "" {
 			condition.QueryEndDate = time.Now().Format(time.DateOnly)
 		}
 	} else if daysAgo > 0 {
-		//condition.ReportDateRangeType = "Delta"
 		condition.DaysAgo = daysAgo
-		condition.FixedIncomeRatingSources = "StandardAndPoors"
 	}
 	req := ExtractionRequest{
 		DataType:          "#DataScope.Select.Api.Extractions.ExtractionRequests.TermsAndConditionsExtractionRequest",
