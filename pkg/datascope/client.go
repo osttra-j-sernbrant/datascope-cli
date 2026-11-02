@@ -107,16 +107,26 @@ func NewClient(username, password string) *Client {
 	return &Client{
 		Username: username,
 		Password: password,
+		Client: http.Client{
+			Timeout: 60 * time.Second,
+		},
 	}
 }
 
 func tokenPath() string {
-	home, _ := os.UserHomeDir()
+	home, err := os.UserHomeDir()
+	if err != nil || home == "" {
+		return ""
+	}
 	return filepath.Join(home, ".config", "datascope", "token")
 }
 
 func LoadToken() string {
-	if token, err := os.ReadFile(tokenPath()); err == nil {
+	path := tokenPath()
+	if path == "" {
+		return ""
+	}
+	if token, err := os.ReadFile(path); err == nil {
 		return string(token)
 	}
 	return ""
@@ -124,6 +134,9 @@ func LoadToken() string {
 
 func SaveToken(token string) error {
 	path := tokenPath()
+	if path == "" {
+		return nil
+	}
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
