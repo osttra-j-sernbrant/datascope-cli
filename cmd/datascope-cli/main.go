@@ -279,8 +279,18 @@ func main() {
 					{
 						Name:  "intraday",
 						Usage: "Extract intraday pricing",
+						Flags: []cli.Flag{
+							&cli.StringFlag{
+								Name:  "fields",
+								Value: "DEFAULT",
+								Usage: "Fields to extract (DEFAULT, ALL, or [+]comma-separated list)",
+							},
+						},
 						Action: func(ctx context.Context, cmd *cli.Command) error {
-							fields := datascope.IntradayFields["DEFAULT"]
+							fields, err := parseFields(cmd.String("fields"), datascope.IntradayFields)
+							if err != nil {
+								return err
+							}
 
 							identifiers, err := parseIdentifiers(cmd.Args().Slice())
 							if err != nil {
@@ -323,6 +333,19 @@ func main() {
 								Value: "DEFAULT",
 								Usage: "Fields to extract (DEFAULT, ALL, or [+]comma-separated list)",
 							},
+							&cli.IntFlag{
+								Name:  "days",
+								Usage: "Number of days of history",
+								Value: 20,
+							},
+							&cli.StringFlag{
+								Name:  "start-date",
+								Usage: "Start date (YYYY-MM-DD)",
+							},
+							&cli.StringFlag{
+								Name:  "end-date",
+								Usage: "End date (YYYY-MM-DD)",
+							},
 						},
 						Action: func(ctx context.Context, cmd *cli.Command) error {
 							fields, err := parseFields(cmd.String("fields"), datascope.TermsAndConditionsFields)
@@ -335,7 +358,11 @@ func main() {
 								return err
 							}
 
-							resp, err := c.ExtractTermsAndConditions(identifiers, fields)
+							startDate := cmd.String("start-date")
+							if cmd.IsSet("date") {
+								startDate = cmd.String("date")
+							}
+							resp, err := c.ExtractTermsAndConditions(identifiers, fields, cmd.Int("days"), startDate)
 							if err != nil {
 								return err
 							}

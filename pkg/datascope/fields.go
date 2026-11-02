@@ -206,6 +206,8 @@ var CorporateActionsFields = map[string][]string{
 		"Dividend Currency",
 		"Dividend Ex Date",
 		"Dividend Rate",
+		"Security Description",
+		"Ticker",
 	},
 }
 
