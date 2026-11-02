@@ -51,7 +51,7 @@ func parseIdentifiers(args []string) ([]string, error) {
 		}
 	}
 	if len(identifiers) == 0 {
-		return nil, fmt.Errorf("no idenfifiers provided")
+		return nil, fmt.Errorf("no identifiers provided")
 	}
 	return identifiers, nil
 }
