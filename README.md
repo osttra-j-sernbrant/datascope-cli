@@ -103,7 +103,7 @@ The file should contain one identifier per line. Lines starting with `#` are ign
 
 ### Custom Fields
 
-For commands that support the `--fields` flag (`eod`, `comp`, `tc`), you can specify:
+For commands that support the `--fields` flag (`eod`, `comp`, `ph`, `intraday`, `tc`), you can specify:
 - `DEFAULT`: Use the default field set.
 - `ALL`: Use all available fields for that extraction type.
 - A comma-separated list: `RIC,Price,Currency`.

@@ -249,6 +249,11 @@ func newApp() *cli.Command {
 						Aliases: []string{"ph"},
 						Flags: []cli.Flag{
 							&cli.StringFlag{
+								Name:  "fields",
+								Value: "DEFAULT",
+								Usage: "Fields to extract (DEFAULT, ALL, or [+]comma-separated list)",
+							},
+							&cli.StringFlag{
 								Name:  "date",
 								Usage: "Date (YYYY-MM-DD)",
 							},
