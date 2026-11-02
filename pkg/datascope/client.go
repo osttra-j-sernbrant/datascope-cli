@@ -3,6 +3,7 @@ package datascope
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -180,8 +181,17 @@ func (c *Client) Login() error {
 	return nil
 }
 
+type authError struct {
+	statusCode int
+	body       string
+}
+
+func (e *authError) Error() string {
+	return fmt.Sprintf("request failed with status %d: %s", e.statusCode, e.body)
+}
+
 func (c *Client) DoRequest(method, path string, body any) ([]byte, error) {
-	tryReqeust := func(method, path string, body any) ([]byte, error) {
+	tryRequest := func(method, path string, body any) ([]byte, error) {
 		c.Token = LoadToken()
 		if c.Token == "" {
 			if err := c.Login(); err != nil {
@@ -222,17 +232,21 @@ func (c *Client) DoRequest(method, path string, body any) ([]byte, error) {
 
 		if resp.StatusCode != http.StatusOK {
 			respBody, _ := io.ReadAll(resp.Body)
+			if resp.StatusCode == http.StatusUnauthorized {
+				return nil, &authError{statusCode: resp.StatusCode, body: string(respBody)}
+			}
 			return nil, fmt.Errorf("request failed with status %d: %s", resp.StatusCode, string(respBody))
 		}
 		return io.ReadAll(resp.Body)
 	}
 
-	resp, err := tryReqeust(method, path, body)
-	if err != nil && strings.Contains(err.Error(), "invalid token") {
+	resp, err := tryRequest(method, path, body)
+	var aErr *authError
+	if errors.As(err, &aErr) || (err != nil && strings.Contains(strings.ToLower(err.Error()), "invalid token")) {
 		if err := c.Login(); err != nil {
 			return nil, err
 		}
-		return tryReqeust(method, path, body)
+		return tryRequest(method, path, body)
 	}
 	return resp, err
 }
