@@ -409,12 +409,19 @@ func newApp() *cli.Command {
 						return err
 					}
 
-					resp, err := c.Search(identifiers[0])
+					var allResults []map[string]any
+					for _, id := range identifiers {
+						resp, err := c.Search(id)
+						if err != nil {
+							return err
+						}
+						allResults = append(allResults, resp.Value...)
+					}
+
+					b, err := json.MarshalIndent(allResults, "", "  ")
 					if err != nil {
 						return err
 					}
-
-					b, _ := json.MarshalIndent(resp.Value, "", "  ")
 					fmt.Println(string(b))
 
 					return nil
