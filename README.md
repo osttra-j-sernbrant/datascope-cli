@@ -17,12 +17,19 @@ export DATASCOPE_USERNAME="your_username"
 export DATASCOPE_PASSWORD="your_password"
 ```
 
+Alternatively, you can provide them in an environment file using the `--env-file` flag:
+
+```bash
+./datascope-cli --env-file .env extract eod AAPL.O
+```
+
 ## Usage
 
 ### Global Flags
 
 - `--csv`: Output results in CSV format (default is JSON).
 - `--debug`: Enable debug logging (prints raw API requests/responses).
+- `--env-file`: Path to .env file to load environment variables from.
 - `-v`, `--verbose`: Enable verbose mode (prints API notes/warnings).
 
 ### Commands

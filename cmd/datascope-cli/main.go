@@ -12,6 +12,7 @@ import (
 
 	"datascope-cli/pkg/datascope"
 
+	"github.com/joho/godotenv"
 	"github.com/urfave/cli/v3"
 )
 
@@ -132,13 +133,18 @@ func printExtractionResponse(resp *datascope.ExtractionResponse, fields []string
 	return nil
 }
 
-func main() {
+func newApp() *cli.Command {
 	var c *datascope.Client
 
-	cmd := &cli.Command{
+	return &cli.Command{
 		Name:  "datascope-cli",
 		Usage: "CLI for Refinitiv DataScope Select API",
 		Flags: []cli.Flag{
+			&cli.StringFlag{
+				Name:      "env-file",
+				Usage:     "Path to .env file to load environment variables from",
+				TakesFile: true,
+			},
 			&cli.BoolFlag{
 				Name:  "debug",
 				Usage: "Enable debug logging",
@@ -154,6 +160,13 @@ func main() {
 			},
 		},
 		Before: func(ctx context.Context, cmd *cli.Command) (context.Context, error) {
+			if cmd.IsSet("env-file") {
+				envFile := cmd.String("env-file")
+				if err := godotenv.Load(envFile); err != nil {
+					return ctx, cli.Exit(fmt.Sprintf("failed to load env file %q: %v", envFile, err), 2)
+				}
+			}
+
 			username := os.Getenv("DATASCOPE_USERNAME")
 			password := os.Getenv("DATASCOPE_PASSWORD")
 
@@ -393,7 +406,10 @@ func main() {
 			},
 		},
 	}
+}
 
+func main() {
+	cmd := newApp()
 	if err := cmd.Run(context.Background(), os.Args); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		if exitErr, ok := err.(cli.ExitCoder); ok {

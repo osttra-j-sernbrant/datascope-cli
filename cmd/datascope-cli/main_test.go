@@ -1,8 +1,14 @@
 package main
 
 import (
-	"datascope-cli/pkg/datascope"
+	"context"
+	"os"
+	"path/filepath"
 	"testing"
+
+	"datascope-cli/pkg/datascope"
+
+	"github.com/urfave/cli/v3"
 )
 
 func TestParseIdentifier(t *testing.T) {
@@ -78,4 +84,70 @@ func TestParseIdentifier(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestEnvFile(t *testing.T) {
+	t.Run("loads env vars from file without overloading existing vars", func(t *testing.T) {
+		tmpDir := t.TempDir()
+		envPath := filepath.Join(tmpDir, ".test.env")
+		content := "DATASCOPE_USERNAME=file_user\nDATASCOPE_PASSWORD=file_pass\nEXTRA_VAR=from_file\n"
+		if err := os.WriteFile(envPath, []byte(content), 0600); err != nil {
+			t.Fatalf("failed to write test env file: %v", err)
+		}
+
+		origPass, hadPass := os.LookupEnv("DATASCOPE_PASSWORD")
+		origExtra, hadExtra := os.LookupEnv("EXTRA_VAR")
+		t.Cleanup(func() {
+			if hadPass {
+				os.Setenv("DATASCOPE_PASSWORD", origPass)
+			} else {
+				os.Unsetenv("DATASCOPE_PASSWORD")
+			}
+			if hadExtra {
+				os.Setenv("EXTRA_VAR", origExtra)
+			} else {
+				os.Unsetenv("EXTRA_VAR")
+			}
+		})
+
+		t.Setenv("DATASCOPE_USERNAME", "existing_user")
+		os.Unsetenv("DATASCOPE_PASSWORD")
+		os.Unsetenv("EXTRA_VAR")
+
+		app := newApp()
+		// Running a subcommand to trigger Before hook
+		_ = app.Run(context.Background(), []string{"datascope-cli", "--env-file", envPath, "search"})
+
+		// DATASCOPE_USERNAME was already set, so it should not be overloaded
+		if got := os.Getenv("DATASCOPE_USERNAME"); got != "existing_user" {
+			t.Errorf("expected DATASCOPE_USERNAME to remain 'existing_user', got %q", got)
+		}
+
+		// DATASCOPE_PASSWORD was empty, so it should be loaded from the file
+		if got := os.Getenv("DATASCOPE_PASSWORD"); got != "file_pass" {
+			t.Errorf("expected DATASCOPE_PASSWORD to be 'file_pass', got %q", got)
+		}
+
+		// EXTRA_VAR was empty/unset, so it should be loaded from the file
+		if got := os.Getenv("EXTRA_VAR"); got != "from_file" {
+			t.Errorf("expected EXTRA_VAR to be 'from_file', got %q", got)
+		}
+	})
+
+	t.Run("returns error when env file does not exist", func(t *testing.T) {
+		app := newApp()
+		app.ExitErrHandler = func(ctx context.Context, cmd *cli.Command, err error) {}
+		err := app.Run(context.Background(), []string{"datascope-cli", "--env-file", "nonexistent.env", "search"})
+		if err == nil {
+			t.Fatal("expected error for nonexistent env file, got nil")
+		}
+
+		exitErr, ok := err.(cli.ExitCoder)
+		if !ok {
+			t.Fatalf("expected cli.ExitCoder, got %T: %v", err, err)
+		}
+		if exitErr.ExitCode() != 2 {
+			t.Errorf("expected exit code 2, got %d", exitErr.ExitCode())
+		}
+	})
 }

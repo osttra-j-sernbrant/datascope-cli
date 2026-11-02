@@ -2,7 +2,10 @@ module datascope-cli
 
 go 1.27.3
 
-require github.com/urfave/cli/v3 v3.7.0
+require (
+	github.com/joho/godotenv v1.5.1
+	github.com/urfave/cli/v3 v3.7.0
+)
 
 require (
 	4d63.com/gocheckcompilerdirectives v1.4.0 // indirect
