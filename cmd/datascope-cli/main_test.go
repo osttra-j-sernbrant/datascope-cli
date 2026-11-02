@@ -151,3 +151,27 @@ func TestEnvFile(t *testing.T) {
 		}
 	})
 }
+
+func TestParseFields(t *testing.T) {
+	defaultFields := []string{"FieldA", "FieldB"}
+	fieldSet := map[string][]string{
+		"DEFAULT": defaultFields,
+		"ALL":     {"FieldA", "FieldB", "FieldC"},
+	}
+
+	res, err := parseFields("+FieldC, FieldD", fieldSet)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(res) != 4 {
+		t.Fatalf("expected 4 fields, got %d", len(res))
+	}
+
+	// Verify original DEFAULT slice was not modified
+	if len(fieldSet["DEFAULT"]) != 2 {
+		t.Errorf("expected DEFAULT slice length to remain 2, got %d", len(fieldSet["DEFAULT"]))
+	}
+	if fieldSet["DEFAULT"][0] != "FieldA" || fieldSet["DEFAULT"][1] != "FieldB" {
+		t.Errorf("expected DEFAULT slice to be unchanged, got %v", fieldSet["DEFAULT"])
+	}
+}

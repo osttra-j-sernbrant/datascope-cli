@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"slices"
 	"sort"
 	"strings"
 
@@ -65,7 +66,7 @@ func parseFields(arg string, fieldSet map[string][]string) ([]string, error) {
 			}
 			fields = lines
 		} else if strings.HasPrefix(arg, "+") {
-			fields = append(fieldSet["DEFAULT"], strings.Split(arg[1:], ",")...)
+			fields = append(slices.Clone(fieldSet["DEFAULT"]), strings.Split(arg[1:], ",")...)
 		} else {
 			fields = strings.Split(arg, ",")
 		}
@@ -74,8 +75,7 @@ func parseFields(arg string, fieldSet map[string][]string) ([]string, error) {
 		}
 	}
 	if len(fields) == 0 {
-		fields = fieldSet["DEFAULT"]
-
+		fields = slices.Clone(fieldSet["DEFAULT"])
 	}
 	return fields, nil
 }

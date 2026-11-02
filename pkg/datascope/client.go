@@ -242,7 +242,7 @@ func builtinField(f string) bool {
 }
 
 func (c *Client) DoExtract(req ExtractionRequest) (*ExtractionResponse, error) {
-	req.ContentFieldNames = slices.DeleteFunc(req.ContentFieldNames, builtinField)
+	req.ContentFieldNames = slices.DeleteFunc(slices.Clone(req.ContentFieldNames), builtinField)
 	resp, err := c.DoRequest("POST", "/Extractions/ExtractWithNotes", ExtractionRequestBody{req})
 	if err != nil {
 		return nil, err
